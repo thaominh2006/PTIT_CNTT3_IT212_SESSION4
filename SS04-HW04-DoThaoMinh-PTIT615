@@ -1,0 +1,152 @@
+# BÀI 4: Phân tích & Lựa chọn (Kỹ thuật Prompt lặp tối ưu hóa thuật toán)
+
+## Đáp án lựa chọn: **Phương án B**
+
+---
+
+## GIẢI THÍCH LÝ DO LỰA CHỌN
+
+### 1. Phương án B đáp ứng đầy đủ các yêu cầu của Iterative Prompting
+
+| Tiêu chí | Phương án B | Phân tích |
+|----------|-------------|-----------|
+| **Xác định vấn đề** | "Độ phức tạp O(2^N), gây treo khi n=50" | Chỉ rõ lỗi cụ thể, không nói chung chung |
+| **Chỉ định kỹ thuật** | "Dynamic Programming - Tabulation hoặc Memoization" | Đưa ra giải pháp kỹ thuật rõ ràng |
+| **Mục tiêu cụ thể** | "Đưa độ phức tạp về O(N)" | Ràng buộc về hiệu năng đo lường được |
+| **Ràng buộc rõ ràng** | "Giữ nguyên kiểu trả về long" | Đảm bảo không thay đổi interface |
+| **Ngữ cảnh chi tiết** | Nhắc lại code cũ và lý do cần tối ưu | Giữ nguyên ngữ cảnh để AI hiểu rõ vấn đề |
+
+### 2. Kết quả đầu ra dự kiến từ Phương án B
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Fibonacci - Tính số Fibonacci thứ N
+ * Phiên bản tối ưu với Dynamic Programming
+ * 
+ * @version 2.0 - O(N) time, O(1) space
+ */
+public class Fibonacci {
+
+    // ===== CÁCH 1: TABULATION (VÒNG LẶP) - O(N) TIME, O(1) SPACE =====
+    
+    /**
+     * Tính Fibonacci thứ N sử dụng Tabulation (vòng lặp)
+     * Độ phức tạp: O(N) thời gian, O(1) không gian
+     * 
+     * @param n Vị trí cần tính (n >= 0)
+     * @return Số Fibonacci thứ N
+     * @throws IllegalArgumentException nếu n < 0
+     */
+    public static long fibTabulation(int n) {
+        // Kiểm tra đầu vào
+        if (n < 0) {
+            throw new IllegalArgumentException("n phải >= 0");
+        }
+        
+        // Base cases
+        if (n <= 1) {
+            return n;
+        }
+        
+        // Tabulation: chỉ cần lưu 2 giá trị gần nhất
+        long prev2 = 0; // F(0)
+        long prev1 = 1; // F(1)
+        long current = 0;
+        
+        for (int i = 2; i <= n; i++) {
+            current = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = current;
+        }
+        
+        return current;
+    }
+    
+    // ===== CÁCH 2: MEMOIZATION (ĐỆ QUY CÓ NHỚ) - O(N) TIME, O(N) SPACE =====
+    
+    private static final Map<Integer, Long> memo = new HashMap<>();
+    
+    static {
+        memo.put(0, 0L);
+        memo.put(1, 1L);
+    }
+    
+    /**
+     * Tính Fibonacci thứ N sử dụng Memoization (Đệ quy có nhớ)
+     * Độ phức tạp: O(N) thời gian, O(N) không gian
+     * 
+     * @param n Vị trí cần tính (n >= 0)
+     * @return Số Fibonacci thứ N
+     */
+    public static long fibMemoization(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("n phải >= 0");
+        }
+        
+        if (memo.containsKey(n)) {
+            return memo.get(n);
+        }
+        
+        long result = fibMemoization(n - 1) + fibMemoization(n - 2);
+        memo.put(n, result);
+        return result;
+    }
+    
+    // ===== MAIN TEST =====
+    
+    public static void main(String[] args) {
+        System.out.println("=== SO SÁNH HIỆU NĂNG FIBONACCI ===\n");
+        
+        int[] testValues = {10, 20, 30, 40, 50};
+        
+        System.out.println("| n | Tabulation O(N) | Memoization O(N) |");
+        System.out.println("|---|-----------------|------------------|");
+        
+        for (int n : testValues) {
+            long start1 = System.nanoTime();
+            long result1 = fibTabulation(n);
+            long time1 = System.nanoTime() - start1;
+            
+            long start2 = System.nanoTime();
+            long result2 = fibMemoization(n);
+            long time2 = System.nanoTime() - start2;
+            
+            System.out.printf("| %d | %,d ns | %,d ns |\n", 
+                n, time1, time2);
+        }
+        
+        System.out.println("\nFibonacci(50) với Tabulation: " + fibTabulation(50));
+        System.out.println("Fibonacci(50) với Memoization: " + fibMemoization(50));
+        System.out.println("Không còn treo hệ thống!");
+    }
+}
+Hậu quả của Phương án A:
+AI có thể trả về code vẫn O(2^N) nhưng format khác
+Có thể đề xuất sử dụng BigInteger trong khi không cần
+Có thể đề xuất thuật toán matrix exponentiation (quá phức tạp)
+Mất thời gian tương tác nhiều vòng lặp hơn
+PHÂN TÍCH NHƯỢC ĐIỂM CỦA PHƯƠNG ÁN C
+Prompt: "Hãy viết lại code tính Fibonacci bằng cách sử dụng Java Stream API để code chạy song song (parallel) cho nhanh hơn."
+
+Vấn đề	Phân tích	Hậu quả
+Sai hướng giải quyết	Fibonacci là bài toán đệ quy phụ thuộc kết quả trước	Stream API song song không thể giải quyết vì phụ thuộc tuần tự
+Không giải quyết vấn đề gốc	Vẫn O(2^N) nhưng chạy parallel	Treo hệ thống vẫn xảy ra, chỉ có thể là tệ hơn
+Stream API không phù hợp	Stream không được thiết kế cho đệ quy Fibonacci	Code sẽ phức tạp và khó đọc hơn
+Không rõ ràng	Không nêu được mục tiêu O(N)	Kết quả vẫn chậm, không đạt mục tiêu
+Phân tích kỹ thuật:
+text
+Fibonacci(n) = Fibonacci(n-1) + Fibonacci(n-2)
+   → Bài toán phụ thuộc kết quả của n-1 và n-2
+   → Không thể chạy song song vì phải chờ kết quả trước
+
+Sử dụng parallel stream cho Fibonacci:
+   - Vẫn phải tính tuần tự từ 0 đến n
+   - Độ phức tạp thời gian vẫn là O(2^N)
+   - Parallel chỉ tăng thêm overhead (chi phí quản lý luồng)
+
+Ví dụ sai lầm:
+   IntStream.range(1, n).parallel().reduce(...) 
+   → Không đúng với bản chất của dãy Fibonacci

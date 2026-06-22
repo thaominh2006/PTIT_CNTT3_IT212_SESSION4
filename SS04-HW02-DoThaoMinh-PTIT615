@@ -1,0 +1,174 @@
+# BÀI 2: Tối ưu Prompt (Thực hành viết Prompt giải nghĩa Stack Trace và gỡ lỗi)
+
+## Nội dung Prompt sau khi tối ưu:
+"Bạn là một Chuyên gia gỡ lỗi Java (Java Debugger) với 10 năm kinh nghiệm xử lý các lỗi runtime trong môi trường production. Nhiệm vụ của bạn là phân tích lỗi NullPointerException dưới đây và đưa ra giải pháp sửa chữa an toàn nhất."
+MÃ NGUỒN GÂY LỖI:
+import java.util.List;
+
+public class UserManager {
+    private List<String> users; // Lỗi: Danh sách chưa được khởi tạo (null)
+
+    public void addUser(String user) {
+        users.add(user); // Dòng gây lỗi NullPointerException
+    }
+}
+
+---
+
+## Đoạn mã nguồn Java hoàn chỉnh và an toàn do AI sinh ra:
+
+```java
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * UserManager - Quản lý danh sách người dùng
+ * Đã được sửa lỗi NullPointerException với giải pháp an toàn
+ * 
+ * @author Java Debugger Expert
+ * @version 2.0
+ */
+public class UserManager {
+
+    // ===== FIELDS =====
+    private final List<String> users; // Danh sách người dùng (ĐÃ ĐƯỢC KHỞI TẠO)
+
+    // ===== CONSTRUCTORS =====
+    
+    /**
+     * Constructor mặc định - Khởi tạo danh sách rỗng
+     * Cách 1: Khởi tạo tại constructor
+     */
+    public UserManager() {
+        this.users = new ArrayList<>();
+    }
+
+    /**
+     * Constructor cho phép khởi tạo với danh sách có sẵn
+     * Cách 2: Khởi tạo với danh sách truyền vào
+     * 
+     * @param initialUsers Danh sách người dùng ban đầu
+     */
+    public UserManager(List<String> initialUsers) {
+        // Sao chép danh sách để đảm bảo encapsulation
+        this.users = new ArrayList<>(initialUsers);
+    }
+
+    // ===== BUSINESS METHODS =====
+
+    /**
+     * Thêm người dùng mới vào danh sách
+     * Đã sửa lỗi: users đã được khởi tạo nên không còn NullPointerException
+     * 
+     * @param user Tên người dùng cần thêm (không được null)
+     * @throws IllegalArgumentException nếu user null hoặc rỗng
+     */
+    public void addUser(String user) {
+        // Guard clause: Kiểm tra đầu vào
+        if (user == null || user.trim().isEmpty()) {
+            throw new IllegalArgumentException("Tên người dùng không được null hoặc rỗng");
+        }
+        
+        // users đã được khởi tạo ở constructor nên an toàn
+        users.add(user);
+    }
+
+    /**
+     * Lấy danh sách người dùng (trả về bản sao để bảo vệ encapsulation)
+     * 
+     * @return Danh sách người dùng (không thể thay đổi từ bên ngoài)
+     */
+    public List<String> getUsers() {
+        // Trả về bản sao để không phá vỡ encapsulation
+        return new ArrayList<>(users);
+    }
+
+    /**
+     * Lấy danh sách người dùng dưới dạng không thể thay đổi
+     * 
+     * @return Danh sách người dùng ở dạng read-only
+     */
+    public List<String> getUsersUnmodifiable() {
+        return Collections.unmodifiableList(users);
+    }
+
+    /**
+     * Đếm số lượng người dùng hiện có
+     * 
+     * @return Số lượng người dùng
+     */
+    public int getSize() {
+        return users.size();
+    }
+
+    /**
+     * Kiểm tra người dùng có tồn tại trong danh sách không
+     * 
+     * @param user Tên người dùng cần kiểm tra
+     * @return true nếu tồn tại, false nếu không
+     */
+    public boolean containsUser(String user) {
+        if (user == null) {
+            return false;
+        }
+        return users.contains(user);
+    }
+
+    /**
+     * Xóa người dùng khỏi danh sách
+     * 
+     * @param user Tên người dùng cần xóa
+     * @return true nếu xóa thành công, false nếu không tìm thấy
+     */
+    public boolean removeUser(String user) {
+        if (user == null) {
+            return false;
+        }
+        return users.remove(user);
+    }
+
+    // ===== MAIN METHOD - DEMO =====
+    
+    public static void main(String[] args) {
+        System.out.println("=== DEMO USER MANAGER - ĐÃ SỬA LỖI ===\n");
+
+        // Cách 1: Sử dụng constructor mặc định
+        UserManager manager1 = new UserManager();
+        manager1.addUser("Nguyen Van A");
+        manager1.addUser("Tran Thi B");
+        manager1.addUser("Le Van C");
+
+        System.out.println("Manager 1 - Số lượng users: " + manager1.getSize());
+        System.out.println("Danh sách users: " + manager1.getUsers());
+        System.out.println("Có chứa 'Nguyen Van A'? " + manager1.containsUser("Nguyen Van A"));
+        System.out.println();
+
+        // Cách 2: Sử dụng constructor với danh sách khởi tạo
+        List<String> initialUsers = new ArrayList<>();
+        initialUsers.add("Pham Van D");
+        initialUsers.add("Hoang Thi E");
+
+        UserManager manager2 = new UserManager(initialUsers);
+        manager2.addUser("Ngo Van F");
+
+        System.out.println("Manager 2 - Số lượng users: " + manager2.getSize());
+        System.out.println("Danh sách users: " + manager2.getUsers());
+
+        // Kiểm tra tính bất biến
+        List<String> users = manager2.getUsers();
+        // users.add("G"); // Không thay đổi được vì là bản sao
+
+        System.out.println("\nTất cả các thao tác đều hoạt động bình thường!");
+        System.out.println("Không còn lỗi NullPointerException!");
+    }
+}
+PHÂN TÍCH LỖI VÀ CÁCH SỬA
+LỖI: NullPointerException tại dòng users.add(user)
+
+GIẢI THÍCH:
+- Biến `users` được khai báo là `List<String> users`
+- Nhưng CHƯA được khởi tạo (không có `= new ArrayList<>()`)
+- Mặc định, biến instance chưa khởi tạo có giá trị là `null`
+- Khi gọi `users.add(user)`, Java cố gắng gọi phương thức `add()` trên đối tượng `null`
+- Kết quả: Ném ra NullPointerException

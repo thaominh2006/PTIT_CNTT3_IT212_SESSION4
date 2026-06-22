@@ -1,0 +1,175 @@
+# BÀI 3: Đọc hiểu & Dò lỗi qua Prompt (Phát hiện lỗi logic lặp)
+
+---
+
+## PHẦN 1: PHÂN TÍCH LÝ DO PROMPT THÔ DỄ BỎ SÓT LỖI
+
+### Prompt thô: "Mã này bị lỗi gì?"
+
+### Phân tích chi tiết:
+
+| Vấn đề | Phân tích | Hậu quả |
+|--------|-----------|---------|
+| **Thiếu vai trò (Role)** | Không định hình AI là chuyên gia kiểm thử hay code auditor | AI chỉ trả lời ở mức độ kiểm tra cú pháp |
+| **Mục tiêu mơ hồ (Goal)** | "Bị lỗi gì?" quá chung chung | AI có thể trả lời "không có lỗi cú pháp" và bỏ qua |
+| **Thiếu ngữ cảnh (Context)** | Không có test case cụ thể | AI không biết cần kiểm tra gì ngoài cú pháp |
+| **Không có ràng buộc (Constraint)** | Không yêu cầu kiểm tra logic hoặc test case | Bỏ qua lỗi logic trả về sai kết quả |
+| **Không có dẫn chứng (Evidence)** | Không cung cấp test case mẫu | AI không phát hiện được lỗi vì code compile thành công |
+
+### Tại sao AI bỏ qua lỗi logic?
+AI đọc prompt: "Mã này bị lỗi gì?"
+
+AI suy nghĩ: "Kiểm tra xem có lỗi gì?"
+
+AI kiểm tra cú pháp: "Cú pháp đúng, không có lỗi compile"
+
+AI trả lời: "Không có lỗi, code chạy tốt"
+
+Bỏ qua: Vòng lặp j bắt đầu từ i (j=i) → tự so sánh chính nó
+
+Bỏ qua: Mảng {1,2,3,4} không có trùng nhưng vẫn trả về 1
+
+Bỏ qua: Hiệu năng O(n²) không được đề cập
+
+### Sai lầm của prompt thô:
+Không yêu cầu AI đóng vai trò kiểm thử
+
+Không cung cấp test case cụ thể để chứng minh lỗi
+
+Không yêu cầu kiểm tra logic nghiệp vụ
+
+Không chỉ ra mục tiêu hiệu năng mong muốn
+
+Không yêu cầu giải thích nguyên nhân gốc rễ
+
+---
+
+## PHẦN 2: PROMPT TỐI ƯU MỚI
+Bạn là một Code Auditor chuyên nghiệp với 10 năm kinh nghiệm kiểm tra chất lượng mã nguồn Java. Nhiệm vụ của bạn là phát hiện lỗi logic và tối ưu hóa mã nguồn.
+MÃ NGUỒN CẦN KIỂM TRA:
+public class DuplicateFinder {
+    public static Integer findDuplicate(int[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            for (int j = i; j < arr.length; j++) {
+                if (arr[i] == arr[j]) {
+                    return arr[i];
+                }
+            }
+        }
+        return null;
+    }
+}
+
+---
+
+## PHẦN 3: MÃ NGUỒN JAVA ĐÃ SỬA HOÀN CHỈNH SỬ DỤNG HASHSET
+
+```java
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * DuplicateFinder - Tìm phần tử trùng lặp đầu tiên trong mảng
+ * Phiên bản tối ưu sử dụng HashSet, độ phức tạp O(n)
+ * 
+ * @author Code Auditor
+ * @version 2.0
+ */
+public class DuplicateFinder {
+
+    /**
+     * Tìm phần tử trùng lặp đầu tiên trong mảng số nguyên
+     * Sử dụng HashSet để đạt độ phức tạp O(n)
+     * 
+     * @param arr Mảng số nguyên cần kiểm tra
+     * @return Phần tử trùng lặp đầu tiên, null nếu không có hoặc mảng null/rỗng
+     */
+    public static Integer findDuplicate(int[] arr) {
+        
+        // Bước 1: Kiểm tra mảng null hoặc rỗng
+        // Guard clause để tránh NullPointerException và vòng lặp vô ích
+        if (arr == null || arr.length == 0) {
+            return null;
+        }
+        
+        // Bước 2: Khởi tạo HashSet để lưu các phần tử đã duyệt
+        // HashSet có độ phức tạp O(1) cho thao tác add và contains
+        Set<Integer> seen = new HashSet<>();
+        
+        // Bước 3: Duyệt mảng từ đầu đến cuối
+        for (int num : arr) {
+            // Kiểm tra nếu phần tử đã có trong Set
+            // Nếu có → đây là phần tử trùng lặp đầu tiên
+            if (seen.contains(num)) {
+                return num;
+            }
+            // Thêm phần tử vào Set để theo dõi
+            seen.add(num);
+        }
+        
+        // Bước 4: Không tìm thấy phần tử trùng lặp
+        return null;
+    }
+    
+    /**
+     * PHƯƠNG THỨC MAIN - KIỂM THỬ
+     */
+    public static void main(String[] args) {
+        System.out.println("=== KIỂM THỬ DUPLICATE FINDER ===\n");
+        
+        // Test case 1: Mảng có phần tử trùng lặp
+        int[] test1 = {1, 2, 3, 2, 4};
+        System.out.println("Test 1: Mảng {1, 2, 3, 2, 4}");
+        Integer result1 = findDuplicate(test1);
+        System.out.println("Phần tử trùng lặp: " + result1);
+        System.out.println("Kỳ vọng: 2");
+        System.out.println("Kết quả: " + (result1 == 2 ? "PASS" : " FAIL"));
+        System.out.println();
+        
+        // Test case 2: Mảng không có phần tử trùng lặp
+        int[] test2 = {1, 2, 3, 4};
+        System.out.println("Test 2: Mảng {1, 2, 3, 4}");
+        Integer result2 = findDuplicate(test2);
+        System.out.println("Phần tử trùng lặp: " + result2);
+        System.out.println("Kỳ vọng: null");
+        System.out.println("Kết quả: " + (result2 == null ? "PASS" : " FAIL"));
+        System.out.println();
+        
+        // Test case 3: Mảng rỗng
+        int[] test3 = {};
+        System.out.println("Test 3: Mảng rỗng {}");
+        Integer result3 = findDuplicate(test3);
+        System.out.println("Phần tử trùng lặp: " + result3);
+        System.out.println("Kỳ vọng: null");
+        System.out.println("Kết quả: " + (result3 == null ? "PASS" : " FAIL"));
+        System.out.println();
+        
+        // Test case 4: Mảng null
+        System.out.println("Test 4: Mảng null");
+        Integer result4 = findDuplicate(null);
+        System.out.println("Phần tử trùng lặp: " + result4);
+        System.out.println("Kỳ vọng: null");
+        System.out.println("Kết quả: " + (result4 == null ? "PASS" : " FAIL"));
+        System.out.println();
+        
+        // Test case 5: Mảng có nhiều phần tử trùng lặp (trả về phần tử xuất hiện đầu tiên)
+        int[] test5 = {5, 6, 5, 7, 8, 6};
+        System.out.println("Test 5: Mảng {5, 6, 5, 7, 8, 6}");
+        Integer result5 = findDuplicate(test5);
+        System.out.println("Phần tử trùng lặp đầu tiên: " + result5);
+        System.out.println("Kỳ vọng: 5 (xuất hiện lần đầu ở vị trí 0, trùng ở vị trí 2)");
+        System.out.println("Kết quả: " + (result5 == 5 ? "PASS" : " FAIL"));
+        System.out.println();
+        
+        // Test case 6: Mảng có số âm
+        int[] test6 = {-1, -2, -3, -1};
+        System.out.println("Test 6: Mảng {-1, -2, -3, -1}");
+        Integer result6 = findDuplicate(test6);
+        System.out.println("Phần tử trùng lặp: " + result6);
+        System.out.println("Kỳ vọng: -1");
+        System.out.println("Kết quả: " + (result6 == -1 ? "PASS" : " FAIL"));
+        System.out.println();
+        
+        System.out.println("=== KẾT THÚC KIỂM THỬ ===");
+    }
+}

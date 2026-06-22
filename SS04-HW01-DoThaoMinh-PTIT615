@@ -1,0 +1,133 @@
+# BÀI 1: Phân tích & Lựa chọn (Thực hành thiết kế prompt tối ưu hóa mã nguồn)
+
+## Đáp án lựa chọn: **Phương án B**
+
+---
+
+## PHÂN TÍCH CHI TIẾT TẠI SAO PHƯƠNG ÁN B TỐI ƯU NHẤT
+
+### 1. Phương án B áp dụng đầy đủ 5 thành phần cốt lõi của Prompt
+
+| Thành phần | Nội dung trong Prompt B | Vai trò |
+|------------|------------------------|---------|
+| **Role (Vai trò)** | "Hãy đóng vai trò là một Java Senior Developer" | Định hướng AI viết code chuẩn clean code, chuyên nghiệp, có kinh nghiệm |
+| **Goal (Mục tiêu)** | "Tái cấu trúc logic rẽ nhánh lồng nhau phức tạp thành guard clauses / return sớm" | Xác định rõ nhiệm vụ và kỹ thuật cần áp dụng |
+| **Context (Ngữ cảnh)** | Class DiscountService, logic chiết khấu hóa đơn từ dự án cũ | Cung cấp thông tin về domain và mã nguồn cần xử lý |
+| **Constraint (Ràng buộc)** | "Giữ nguyên logic nghiệp vụ, không thay đổi kiểu dữ liệu đầu vào/đầu ra, sử dụng Java 11" | Đảm bảo code mới tương thích và không làm sai lệch kết quả |
+| **Format (Định dạng)** | "Khối mã nguồn Java hoàn chỉnh kèm giải thích ngắn bằng tiếng Việt" | Đầu ra rõ ràng, dễ đọc và hiểu |
+
+### 2. Kết quả đầu ra dự kiến từ Prompt B
+
+```java
+/**
+ * DiscountService - Xử lý tính toán chiết khấu cho hóa đơn
+ * Đã được tái cấu trúc sử dụng Guard Clauses (Return sớm)
+ */
+public class DiscountService {
+
+    // ===== HẰNG SỐ CHIẾT KHẤU =====
+    private static final double VIP_DISCOUNT = 0.15;
+    private static final double VIP_DISCOUNT_HIGH = 0.20;
+    private static final double VIP_DISCOUNT_HOLIDAY = 0.25;
+    private static final double REGULAR_DISCOUNT = 0.05;
+    private static final double REGULAR_DISCOUNT_HIGH = 0.10;
+    
+    // ===== NGƯỠNG SỐ TIỀN =====
+    private static final double VIP_THRESHOLD = 1000.0;
+    private static final double REGULAR_THRESHOLD = 500.0;
+
+    /**
+     * Tính chiết khấu cho hóa đơn dựa trên loại khách hàng và điều kiện đặc biệt
+     * 
+     * @param type      Loại khách hàng ("VIP" hoặc các loại khác)
+     * @param amount    Số tiền hóa đơn
+     * @param isHoliday Có phải ngày lễ hay không
+     * @return Số tiền chiết khấu
+     */
+    public double calculateDiscount(String type, double amount, boolean isHoliday) {
+        
+        // Bước 1: Xử lý trường hợp không áp dụng chiết khấu (Guard Clause)
+        // Nếu không phải VIP và số tiền <= 500 → không chiết khấu
+        if (!"VIP".equals(type) && amount <= REGULAR_THRESHOLD) {
+            return 0.0;
+        }
+        
+        // Bước 2: Xử lý logic cho khách hàng VIP
+        if ("VIP".equals(type)) {
+            return calculateVipDiscount(amount, isHoliday);
+        }
+        
+        // Bước 3: Xử lý logic cho khách hàng thường (không VIP)
+        return calculateRegularDiscount(amount, isHoliday);
+    }
+    
+    /**
+     * Tính chiết khấu cho khách hàng VIP
+     */
+    private double calculateVipDiscount(double amount, boolean isHoliday) {
+        // Guard Clause: Nếu số tiền <= ngưỡng VIP → chiết khấu cơ bản
+        if (amount <= VIP_THRESHOLD) {
+            return amount * VIP_DISCOUNT;
+        }
+        
+        // Xử lý trường hợp số tiền > ngưỡng VIP
+        if (isHoliday) {
+            return amount * VIP_DISCOUNT_HOLIDAY; // 25% vào ngày lễ
+        }
+        
+        return amount * VIP_DISCOUNT_HIGH; // 20% thông thường
+    }
+    
+    /**
+     * Tính chiết khấu cho khách hàng thường (không VIP)
+     */
+    private double calculateRegularDiscount(double amount, boolean isHoliday) {
+        // Guard Clause: Nếu số tiền <= ngưỡng thường → không chiết khấu
+        if (amount <= REGULAR_THRESHOLD) {
+            return 0.0;
+        }
+        
+        // Xử lý trường hợp số tiền > ngưỡng
+        if (isHoliday) {
+            return amount * REGULAR_DISCOUNT_HIGH; // 10% vào ngày lễ
+        }
+        
+        return amount * REGULAR_DISCOUNT; // 5% thông thường
+    }
+}
+PHÂN TÍCH TẠI SAO CÁC PHƯƠNG ÁN CÒN LẠI CHƯA TỐT
+Phương án A: "Tái cấu trúc code Java trên để nó đẹp hơn."
+Thành phần	Có/Không	Phân tích
+Role	Thiếu	Không định hình vai trò, AI có thể viết code theo bất kỳ phong cách nào
+Goal	Mơ hồ	"Đẹp hơn" là khái niệm chủ quan, không đo lường được
+Context	Thiếu	Chỉ biết là code Java, không biết domain nghiệp vụ
+Constraint	Thiếu	Không có ràng buộc về logic, ngôn ngữ, hoặc cách thức refactor
+Format	Thiếu	Không yêu cầu format cụ thể
+Nhược điểm:
+
+text
+AI có thể chỉ thay đổi cách đặt tên biến
+Không biết sử dụng kỹ thuật gì để refactor
+Có thể làm thay đổi logic nghiệp vụ
+Kết quả đầu ra khó dự đoán
+Phương án C: "Hãy sửa code Java này, bỏ bớt if-else lồng nhau đi và sử dụng cấu trúc Java Stream API để viết ngắn gọn nhất có thể."
+Thành phần	Có/Không	Phân tích
+Role	Thiếu	Không xác định vai trò
+Goal	Lệch hướng	Stream API không phù hợp với logic điều kiện rẽ nhánh
+Context	Thiếu	Không có thông tin về domain
+Constraint	Sai kỹ thuật	Yêu cầu Stream API trong khi không phù hợp
+Format	Thiếu	Không yêu cầu format
+Nhược điểm và nguy cơ:
+
+text
+Stream API không thể thay thế hoàn toàn if-else phức tạp
+Code sẽ khó đọc hơn, không phù hợp với guard clauses
+Dễ mất logic nghiệp vụ khi ép buộc dùng Stream
+Vi phạm nguyên tắc "dùng đúng công cụ cho đúng việc"
+Tại sao Stream API không phù hợp trong trường hợp này?
+
+text
+1. Stream API dùng cho xử lý tập hợp (collection)
+2. Logic chiết khấu là xử lý điều kiện (condition)
+3. If-else vẫn là cách tốt nhất cho rẽ nhánh điều kiện
+4. Guard clauses giúp code gọn hơn mà vẫn là if-else
